@@ -1,0 +1,75 @@
+File {
+* Input Files
+     Grid="rcgaa1_msh.tdr"
+     Parameter="sdevice.par"
+* Output Files
+     Current = "rcgaa1"
+     Plot    = "rcgaa1"
+     Output  = "rcgaa1"
+      }
+
+Electrode {
+          { Name="source" Voltage=0.0 EqOhmic }
+          { Name="drain" Voltage=0.5 EqOhmic }
+          { Name="gate" Voltage=0.0 }
+         *{ Name="Sub" Voltage=0.0  }
+          }
+         * DriftDiffusion
+
+Physics{
+        Fermi
+	#eQuantumPotential hQuantumPotential
+	#eQCvanDort hQCvanDort
+        MLDA
+        Mobility(
+                 DopingDependence(PhuMob)
+                 HighFieldSaturation
+                 Enormal
+                 )
+         EffectiveIntrinsicDensity(BandGapNarrowing ( OldSlotboom ))
+         Recombination(SRH(DopingDependence))
+       }
+   
+Math {
+   Extrapolate      Iterations=50            Notdamped =100
+   RelErrControl    ErRef(Electron)=1.e10    ErRef(Hole)=1.e10 
+     }
+
+Plot{
+*--Density and Currents, etc
+   eDensity hDensity   
+   TotalCurrent/Vector eCurrent/Vector hCurrent/Vector
+   eMobility hMobility   
+   eVelocity hVelocity 
+   ElectricField Potential SpaceCharge
+   eQuasiFermi hQuasiFermi
+
+*--Temperature 
+   eTemperature Temperature hTemperature
+
+*--Fields and charges
+   ElectricField/Vector Potential SpaceCharge
+
+*--Doping Profiles
+   Doping DonorConcentration AcceptorConcentration
+
+*--Band structure/Composition
+   BandGap    BandGapNarrowing   Affinity EffectiveBandgap
+   ConductionBand ValenceBand
+   eMLDAQuantumPotential hMLDAQuantumPotential
+   }
+
+Solve {
+       Poisson
+       Coupled { Poisson Electron Hole }
+       
+       Quasistationary
+                      (
+                       InitialStep=0.01 
+                       Maxstep=0.01 
+                       MinStep=1e-15
+                       Goal{ name="gate" voltage=1 }
+                      )
+       { Coupled {Poisson Electron Hole}
+       CurrentPlot (time=(range = (0 1) intervals=20))}
+       }      
